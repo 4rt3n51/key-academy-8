@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workout Helper</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>Workout Helper</h1>
+      <p>Plan your day, pick sessions, and track completed minutes.</p>
+    </header>
+
+    <section class="card">
+      <h2>Create Daily Plan</h2>
+      <form method="get" action="{{ url_for('home') }}" class="row">
+        <label for="minutes">Target minutes</label>
+        <input id="minutes" name="minutes" type="number" min="1" placeholder="30" required>
+        <button type="submit">Build Plan</button>
+      </form>
+      {% if plan_error %}
+        <p class="error">{{ plan_error }}</p>
+      {% endif %}
+      {% if plan %}
+        <p class="meta">
+          Planned {{ plan.scheduled_minutes }} / {{ plan.target_minutes }} minutes
+        </p>
+        <ul class="list">
+          {% for workout in plan.workouts %}
+            <li>{{ workout.name }} ({{ workout.minutes }} min)</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Workout Catalog</h2>
+      <ul class="list">
+        {% for workout in workouts %}
+          <li>
+            <strong>{{ workout.name }}</strong>
+            <span>{{ workout.category }} | {{ workout.level }} | {{ workout.minutes }} min</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Log Completed Workout</h2>
+      <form method="post" action="{{ url_for('web_log_workout') }}" class="row">
+        <label for="workout_id">Workout</label>
+        <select id="workout_id" name="workout_id" required>
+          {% for workout in workouts %}
+            <option value="{{ workout.id }}">{{ workout.name }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="completed_minutes">Completed minutes</label>
+        <input id="completed_minutes" name="completed_minutes" type="number" min="1" required>
+        <button type="submit">Save Log</button>
+      </form>
+      {% if log_error %}
+        <p class="error">{{ log_error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Progress</h2>
+      <p class="meta">Total completed minutes: {{ total_minutes }}</p>
+      <ul class="list">
+        {% for entry in log_entries %}
+          <li>{{ entry.name }} - {{ entry.completed_minutes }} min</li>
+        {% else %}
+          <li>No sessions logged yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

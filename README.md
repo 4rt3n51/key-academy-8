@@ -1,50 +1,39 @@
-# 📚 Bookstore API - DevOps Challenge
+# Workout Helper Web App
 
-Welcome to the Bookstore API Challenge! A Flask-based REST API with issues that need to be identified and fixed through proper DevOps practices.
+Small Flask web application that helps with daily workouts:
+- Browse workouts by level/category
+- Build a simple daily plan by target minutes
+- Log completed workouts and track total minutes
 
-## 🎯 Challenges
+## Run locally
 
-### Need a hint while working on the challenges?
-Check the Actions tab in this repository. Open your PR’s workflow run, click the step you’re stuck on, and review the logs for detailed guidance.
-Also, take a look at the workflow definition in .github/workflows/cicd.yaml — it shows the exact validation and deployment steps your PR triggers.
+```bash
+pip install -r requirements.txt
+python run.py
+```
 
-### Challenge 1: CI/CD Pipeline & Branch Strategy
-**The Problem**: Pipeline validation on pull requests
+Web app runs on `http://localhost:5000`.
+API endpoints are available under the same host.
 
-**Your Mission**: 
-1. Create a new branch.
-2. Change the debug mode in run.py (set debug=False → debug=True).
-3. Open a pull request to main to trigger the CI/CD pipeline.
-4. Ensure your branch passes the first-level pipeline validation.
+## Web page
 
----
+- `GET /` opens the workout dashboard in your browser.
 
-### Challenge 2: Security Vulnerabilities
-**The Problem**: Hard-coded sensitive information in the codebase
+## Endpoints
 
-**Your Mission**:
-1. Identify hard-coded passwords, API tokens, or other secrets.
-2. Remove these credentials from the source code. (Note: Secrets are already securely stored elsewhere.)
-3. Ensure no sensitive data remains so that the pipeline passes the security validation step.
+- `GET /health`
+- `GET /workouts?level=beginner&category=cardio`
+- `GET /plan?minutes=30`
+- `POST /log`
+- `GET /log`
 
----
+## Example requests
 
-### Challenge 3: Code Quality Issues
-**The Problem**: Linting errors and logical issues in the code
-
-**Your Mission**:
-1. Identify deviations from best practices (Missing or inconsistent whitespace, Dead code / unused variables, Naming conventions / consistency, Trailing whitespace)
-2. Fix or remove all deviations. (Hint: There is excatly one of each deviation in the source code)
-3. Ensure branch validation passes and the pipeline confirms your code quality fixes.
-   
----
-
-### Challenge 4: Docker Build Failure
-**The Problem**: Docker build process is failing
-
-**Your Mission**:
-1. Debug the Dockerfile to identify build issues
-2. Fix any configuration or dependency problems preventing the container from building.
-3. Ensure the container builds and runs successfully so that the CI/CD pipeline validates the build step.
-
----
+```bash
+curl http://localhost:5000/workouts
+curl "http://localhost:5000/plan?minutes=35"
+curl -X POST http://localhost:5000/log \
+  -H "Content-Type: application/json" \
+  -d "{\"workout_id\":2,\"completed_minutes\":15}"
+curl http://localhost:5000/log
+```
